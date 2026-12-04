@@ -176,7 +176,10 @@ def parse_bermudez_card(
     if codigo_el:
         raw_id = re.sub(r"(?i)^c[oó]digo\s*:\s*", "", codigo_el.get_text(" ", strip=True)).strip()
     if not raw_id and href:
-        raw_id = href.rstrip("/").split("/")[-1]
+        # Usar la ruta relativa completa tras /property/ para evitar colisiones
+        # entre inmuebles distintos con igual título final (ej. 'linda-caba%C3%B1a')
+        clean_path = href.split("?")[0].strip("/")
+        raw_id = re.sub(r"^property/", "", clean_path)
     if not raw_id:
         return None
 
