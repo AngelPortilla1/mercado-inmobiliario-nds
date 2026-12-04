@@ -1,0 +1,134 @@
+{
+  "fecha_captura": "2026-11-21",
+  "archivos_generados": {
+    "crudos_parseados_parquet": "data\\interim\\avisos_crudos_parseados_2026-11-21.parquet",
+    "limpios_parquet": "data\\interim\\avisos_limpios_2026-11-21.parquet",
+    "limpios_csv": "data\\interim\\avisos_limpios_2026-11-21.csv"
+  },
+  "total_registros_entrada": 695,
+  "total_registros_limpios": 468,
+  "municipios_corregidos_validacion_cruzada": 14,
+  "descartados_inactivos": 26,
+  "desglose_descartados_inactivos": {
+    "inmobiliariapamplona": 21,
+    "casaclick": 5
+  },
+  "descartados_sin_precio": 5,
+  "desglose_descartados_sin_precio": {
+    "inmobiliariapamplona": 5
+  },
+  "descartados_operacion_invalida": 0,
+  "descartados_municipio_fuera_alcance": 0,
+  "descartados_no_vivienda": 175,
+  "desglose_descartados_no_vivienda": {
+    "local": 103,
+    "lote": 39,
+    "bodega": 17,
+    "oficina": 4,
+    "edificio": 3,
+    "consultorio": 3,
+    "finca": 3,
+    "parqueadero": 1,
+    "hotel": 1,
+    "otro": 1
+  },
+  "areas_fuera_de_rango_10_5000_m2": 2,
+  "duplicados_intra_fuente_eliminados": 5,
+  "duplicados_inter_fuente_eliminados": 16,
+  "outliers_iqr_marcados": 17,
+  "porcentaje_nulos_por_campo": {
+    "id_aviso_fuente": 0.0,
+    "fuente": 0.0,
+    "url": 34.19,
+    "operacion": 0.0,
+    "tipo_inmueble": 0.0,
+    "municipio": 0.0,
+    "barrio": 0.43,
+    "precio": 0.0,
+    "administracion": 62.39,
+    "area_m2": 0.43,
+    "habitaciones": 1.5,
+    "banos": 0.0,
+    "parqueaderos": 9.19,
+    "estrato": 2.14,
+    "antiguedad": 10.04,
+    "fecha_captura": 0.0,
+    "codigo_dane": 0.0,
+    "precio_m2": 0.43,
+    "is_outlier_iqr": 0.0
+  },
+  "resumen_por_municipio_operacion": {
+    "cucuta__arriendo": {
+      "municipio": "cucuta",
+      "operacion": "arriendo",
+      "n_total": 54,
+      "n_con_precio_m2": 54,
+      "n_outliers_iqr": 1,
+      "mediana_precio_m2_sin_outliers": 16326.53,
+      "advertencia_muestra_pequena": false
+    },
+    "cucuta__venta": {
+      "municipio": "cucuta",
+      "operacion": "venta",
+      "n_total": 77,
+      "n_con_precio_m2": 77,
+      "n_outliers_iqr": 3,
+      "mediana_precio_m2_sin_outliers": 3158675.8,
+      "advertencia_muestra_pequena": false
+    },
+    "los patios__arriendo": {
+      "municipio": "los patios",
+      "operacion": "arriendo",
+      "n_total": 66,
+      "n_con_precio_m2": 66,
+      "n_outliers_iqr": 2,
+      "mediana_precio_m2_sin_outliers": 21272.36,
+      "advertencia_muestra_pequena": false
+    },
+    "los patios__venta": {
+      "municipio": "los patios",
+      "operacion": "venta",
+      "n_total": 85,
+      "n_con_precio_m2": 85,
+      "n_outliers_iqr": 1,
+      "mediana_precio_m2_sin_outliers": 3666666.67,
+      "advertencia_muestra_pequena": false
+    },
+    "pamplona__arriendo": {
+      "municipio": "pamplona",
+      "operacion": "arriendo",
+      "n_total": 17,
+      "n_con_precio_m2": 17,
+      "n_outliers_iqr": 1,
+      "mediana_precio_m2_sin_outliers": 17340.14,
+      "advertencia_muestra_pequena": false
+    },
+    "pamplona__venta": {
+      "municipio": "pamplona",
+      "operacion": "venta",
+      "n_total": 35,
+      "n_con_precio_m2": 34,
+      "n_outliers_iqr": 1,
+      "mediana_precio_m2_sin_outliers": 2250000.0,
+      "advertencia_muestra_pequena": false
+    },
+    "villa del rosario__arriendo": {
+      "municipio": "villa del rosario",
+      "operacion": "arriendo",
+      "n_total": 60,
+      "n_con_precio_m2": 60,
+      "n_outliers_iqr": 6,
+      "mediana_precio_m2_sin_outliers": 13188.4,
+      "advertencia_muestra_pequena": false
+    },
+    "villa del rosario__venta": {
+      "municipio": "villa del rosario",
+      "operacion": "venta",
+      "n_total": 74,
+      "n_con_precio_m2": 73,
+      "n_outliers_iqr": 2,
+      "mediana_precio_m2_sin_outliers": 3272727.27,
+      "advertencia_muestra_pequena": false
+    }
+  }
+}
