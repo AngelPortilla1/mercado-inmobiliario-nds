@@ -24,7 +24,10 @@ from src.cleaning.parsers import (
 from src.cleaning.parsers.bermudez import parse_bermudez_html
 from src.cleaning.parsers.casaclick import parse_casaclick_html
 from src.cleaning.parsers.fincaraiz import parse_fincaraiz_item
-from src.cleaning.parsers.inmobiliariapamplona import parse_inmopamplona_detail_html
+from src.cleaning.parsers.inmobiliariapamplona import (
+    parse_inmopamplona_detail_html,
+    parse_inmopamplona_dir,
+)
 from src.cleaning.parsers.rentabien import parse_rentabien_item
 
 
@@ -447,5 +450,105 @@ def test_parse_inmopamplona_detail_html_isolates_tags_and_handles_contradictory_
     assert parsed.banos == 3
     assert parsed.estrato == 3
     assert parsed.municipio == "pamplona"
+
+
+def test_parse_bermudez_fallback_id_uses_full_property_path_to_avoid_collisions():
+    sample_html = """
+    <div class="view-id-arrienda">
+      <div class="item span9">
+        <div class="card">
+          <h2 class="title"><a href="/property/cabana/sector-norte/linda-cabana">LINDA CABAÑA</a></h2>
+          <div class="barrio">Sector Norte</div>
+          <div class="price">$370 000 000</div>
+          <div class="span5">
+            <div class="content"><span class="label">Tipo:</span> Cabaña</div>
+            <div class="content"><span class="area"><span class="label">Area:</span> 440m<sup>2</sup></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="item span9">
+        <div class="card">
+          <h2 class="title"><a href="/property/casa/sector-sur/linda-cabana">LINDA CABAÑA</a></h2>
+          <div class="barrio">Sector Sur</div>
+          <div class="price">$270 000 000</div>
+          <div class="span5">
+            <div class="content"><span class="label">Tipo:</span> Casa</div>
+            <div class="content"><span class="area"><span class="label">Area:</span> 192m<sup>2</sup></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+    records = parse_bermudez_html(sample_html, capture_date="2026-11-21", operacion="venta")
+    assert len(records) == 2
+    assert records[0].id_aviso_fuente == "cabana/sector-norte/linda-cabana"
+    assert records[1].id_aviso_fuente == "casa/sector-sur/linda-cabana"
+    assert records[0].id_aviso_fuente != records[1].id_aviso_fuente
+
+
+def test_parse_casaclick_multi_zone_area_extracts_specific_neighborhood():
+    sample_html = """
+    <div class="property_listing" data-link="https://www.casaclick.co/propiedades/los-nazarenos/">
+      <div class="listing_unit_price_wrapper">$195,000,000</div>
+      <div class="status-wrapper"><div class="ribbon-inside">Venta</div></div>
+      <div class="property-unit-information-wrapper">
+        <h4><a href="https://www.casaclick.co/propiedades/los-nazarenos/">Apartamento Los Nazarenos</a></h4>
+        <div class="property_address_type1_wrapper">
+          <span class="property_area_type1">
+            <a href="/zona/pamplona-nds/">Pamplona norte de santander</a>,
+            <a href="/zona/los-nazarenos/">Los Nazarenos</a>
+          </span>,
+          <span class="property_city_type1"><a href="/ciudad/pamplona/">Pamplona</a></span>
+        </div>
+        <div class="property_categories_type1_wrapper">
+          <a href="https://www.casaclick.co/listados/apartamento/">Apartamento</a> in
+          <a href="https://www.casaclick.co/tipos/venta/">Venta</a>
+        </div>
+        <div class="property_details_type1_wrapper">
+          <span class="property_details_type1_id">ID <span class="property_details_type1_value">30625</span></span>
+          <span class="property_details_type1_size"><span class="property_details_type1_value">Size <span>74 m<sup>2</sup></span></span></span>
+        </div>
+      </div>
+    </div>
+    """
+    records = parse_casaclick_html(sample_html, capture_date="2026-11-21")
+    assert len(records) == 1
+    assert records[0].barrio == "Los Nazarenos"
+    assert records[0].municipio == "Pamplona"
+    assert records[0].area_m2 == 74.0
+
+
+def test_parse_inmopamplona_cleans_commercial_emoji_barrio_and_skips_index_files(tmp_path: Path):
+    detail_html = """
+    <html>
+      <head>
+        <link rel="canonical" href="https://inmobiliariapamplonasas.com.co/propiedades/arriendo-local-pasaje-santa-ines" />
+      </head>
+      <body>
+        <div class="blog-post__tags">
+          <a href="/propiedades/tag/arriendo">Arriendo</a>
+          <a href="/propiedades/tag/local">Local</a>
+          <a href="/propiedades/tag/disponible">Disponible</a>
+        </div>
+        <h1>Arriendo Local comercial Pasaje Santa Ines</h1>
+        <article class="blog-post__body">
+          <p>📍 UBICACIÓN: UBICACIÓN: Pasaje Santa Ines. 🏪 CARACTERÍSTICAS: 120 m², 1 baño</p>
+          <p>PRECIO: Consultar valor de arriendo</p>
+        </article>
+      </body>
+    </html>
+    """
+    # Archivo índice que DEBE ser ignorado por parse_inmopamplona_dir
+    (tmp_path / "pamplona_index_p01.html").write_text("<html><body>Index</body></html>", encoding="utf-8")
+    (tmp_path / "detalle_01_local.html").write_text(detail_html, encoding="utf-8")
+
+    records = parse_inmopamplona_dir(tmp_path, capture_date="2026-11-21")
+    assert len(records) == 1
+    assert records[0].barrio == "Pasaje Santa Ines"
+    assert records[0].area_m2 == 120.0
+    assert records[0].banos == 1
+    assert records[0].estado_aviso == "activo"
+    assert records[0].precio is None
+
 
 
